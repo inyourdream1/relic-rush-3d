@@ -129,10 +129,14 @@ export class TempleAudio {
     }
 
     const meta = MUSIC_TRACKS[nextTrackId];
+    const baseUrl = import.meta.env?.BASE_URL ?? '/';
+    const trackUrl = meta.url.startsWith('/')
+      ? `${baseUrl.replace(/\/$/, '')}${meta.url}`
+      : meta.url;
     const targetVol = this.computeTargetVolume();
 
     // Same MP3 file already loaded (e.g., stage restart or Title -> Siberia): keep seamless playback
-    if (this.activeDeck && this.activeDeck.url === meta.url) {
+    if (this.activeDeck && this.activeDeck.url === trackUrl) {
       this.activeDeck.trackId = nextTrackId;
       this.rampActiveVolumeTo(targetVol, GAIN_RAMP_MS);
       this.ensureActiveDeckPlaying();
@@ -158,13 +162,13 @@ export class TempleAudio {
 
     // Create fresh looping deck for incoming track
     try {
-      const audio = new Audio(meta.url);
+      const audio = new Audio(trackUrl);
       audio.loop = true;
       audio.preload = 'auto';
       audio.volume = 0;
       this.activeDeck = {
         trackId: nextTrackId,
-        url: meta.url,
+        url: trackUrl,
         audio,
       };
       this.activeFromVol = 0;
